@@ -577,7 +577,7 @@ impl VoiceRelay {
         if self.shared.live.load(Ordering::Relaxed) || !self.systems.contains_key(&c.short_name) {
             return Ok(None);
         }
-        if c.encrypted && !c.extra.get("decrypted").is_some_and(|v| v.as_i64() == Some(1) || v.as_bool() == Some(true)) {
+        if c.encrypted && !c.decrypted {
             return Err("encrypted".into());
         }
         let Some(dmr) = self.shared.roster.lock().unwrap().dmr_of(&c.short_name, c.talkgroup) else { return Ok(None) };
