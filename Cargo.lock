@@ -457,8 +457,8 @@ dependencies = [
 
 [[package]]
 name = "trunk-core"
-version = "0.3.6"
-source = "git+https://github.com/TrunkRecorder/trunk-recorder-pro?rev=f0734e332527#f0734e332527eedc95f597d5cc613d4f9f23a4d4"
+version = "0.6.2"
+source = "git+https://github.com/TrunkRecorder/trunk-recorder-pro?rev=55af37936a09#55af37936a09e23e896405f333fc6f299bf7009e"
 dependencies = [
  "aes",
  "des",
@@ -473,8 +473,8 @@ dependencies = [
 
 [[package]]
 name = "trunk-recorder-plugin"
-version = "0.11.0"
-source = "git+https://github.com/TrunkRecorder/trunk-recorder-pro?rev=f0734e332527#f0734e332527eedc95f597d5cc613d4f9f23a4d4"
+version = "0.21.0"
+source = "git+https://github.com/TrunkRecorder/trunk-recorder-pro?rev=55af37936a09#55af37936a09e23e896405f333fc6f299bf7009e"
 dependencies = [
  "schemars",
  "serde",

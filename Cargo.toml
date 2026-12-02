@@ -12,8 +12,8 @@ publish = false
 [dependencies]
 # The recorder's SDK and its decoders / FEC, from one commit of the recorder (both from the
 # same tree: trunk-core uses the SDK's frame types).
-trunk-recorder-plugin = { git = "https://github.com/TrunkRecorder/trunk-recorder-pro", rev = "f0734e332527" }
-trunk-core = { git = "https://github.com/TrunkRecorder/trunk-recorder-pro", rev = "f0734e332527" }
+trunk-recorder-plugin = { git = "https://github.com/TrunkRecorder/trunk-recorder-pro", rev = "55af37936a09" }
+trunk-core = { git = "https://github.com/TrunkRecorder/trunk-recorder-pro", rev = "55af37936a09" }
 schemars = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

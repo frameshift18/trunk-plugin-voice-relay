@@ -30,7 +30,7 @@ use std::time::{Duration, Instant};
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use trunk_recorder_plugin::{format, topic, CallInfo, Codec, ConcludedCall, Host, Manifest, Outcome, Plugin, Setup, State, VoiceChunk};
+use trunk_recorder_plugin::{format, CallInfo, Codec, ConcludedCall, Host, Manifest, Outcome, Plugin, Setup, State, Topic, VoiceChunk};
 
 use bridge::{Bridge, Feed, FeedKey, PeerSlots, TICK};
 use mmdvm::{FromPeer, Master};
@@ -358,10 +358,10 @@ impl Plugin for VoiceRelay {
     fn manifest() -> Manifest {
         Manifest {
             name: "Voice Relay".into(),
-            subscribe: vec![topic::CALL_START.into(), topic::CALL_UPDATE.into(), topic::CALL_END.into(), topic::CALL_CONCLUDED.into(), topic::VOICE.into()],
+            subscribe: vec![Topic::CallStart, Topic::CallUpdate, Topic::CallEnd, Topic::CallConcluded, Topic::Voice],
             // (The recorder makes one anyway: asking for it spares a WAV for each call.)
             audio_formats: vec![format::M4A.into()],
-            page: Some(trunk_recorder_plugin::Page { title: "Voice Relay".into() }),
+            page: Some(trunk_recorder_plugin::protocol::Page { title: "Voice Relay".into() }),
             live_settings: true,
             ..trunk_recorder_plugin::manifest!()
         }
@@ -372,7 +372,7 @@ impl Plugin for VoiceRelay {
         if !["auto", "live", "replay"].contains(&c.source.as_str()) {
             return Err(format!("Calls play: {} isn't auto, live or replay", c.source));
         }
-        let all_systems: Vec<(String, String)> = setup.systems.iter().map(|s| (s.short_name.clone(), s.kind.clone())).collect();
+        let all_systems: Vec<(String, String)> = setup.systems.iter().map(|s| (s.short_name.clone(), s.kind.name().to_string())).collect();
         let systems_path = setup.data_dir.join("systems.json");
         let chosen: Vec<SystemSetting> = read_json(&systems_path);
         let groups_path = setup.data_dir.join("groups.json");
@@ -509,7 +509,8 @@ impl Plugin for VoiceRelay {
                     let conv = self.converters.entry(key.clone()).or_insert_with(vocoder::ImbeToAmbe::new);
                     frames.push(if f.bad() { conv.lost() } else { conv.convert(&bits_of(&f.bits)) });
                 }
-                Codec::Imbe => {}
+                // (Nothing turns TETRA's ACELP into AMBE.)
+                Codec::Imbe | Codec::Acelp => {}
             }
         }
         if frames.is_empty() {
@@ -592,6 +593,7 @@ impl VoiceRelay {
                     ambe.push(if f.bad() { conv.lost() } else { conv.convert(&bits_of(&f.bits)) });
                 }
                 Codec::Imbe => return Err("Phase 1 (conversion off)".into()),
+                Codec::Acelp => return Err("TETRA (ACELP)".into()),
             }
         }
         if ambe.is_empty() {
