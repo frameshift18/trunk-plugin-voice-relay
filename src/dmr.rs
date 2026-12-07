@@ -126,7 +126,8 @@ pub enum Kind {
     Data(u8),
 }
 
-/// An MMDVM network `DMRD` packet (53 octets: no BER / RSSI).
+/// An MMDVM network `DMRD` packet. The encoder appends zero-valued BER and RSSI
+/// bytes to reach the 55-byte length DMRGateway expects.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Dmrd {
     pub seq: u8,
@@ -161,6 +162,7 @@ impl Dmrd {
         b.push(f);
         b.extend_from_slice(&self.stream.to_be_bytes());
         b.extend_from_slice(&self.data);
+        b.extend_from_slice(&[0, 0]); // BER and RSSI are unavailable to the relay.
         b
     }
 
@@ -279,7 +281,11 @@ mod tests {
     #[test]
     fn dmrd_round_trips() {
         let p = Dmrd { seq: 9, src: 1234567, dst: 108703, peer: 3112345, slot: 2, private: false, kind: Kind::Voice(4), stream: 0xDEADBEEF, data: [0x5A; 33] };
-        assert_eq!(Dmrd::decode(&p.encode()), Some(p.clone()));
+        let encoded = p.encode();
+        assert_eq!(encoded.len(), 55);
+        assert_eq!(&encoded[53..], &[0, 0]);
+        assert_eq!(Dmrd::decode(&encoded), Some(p.clone()));
+        assert_eq!(Dmrd::decode(&encoded[..53]), Some(p.clone()));
         let h = Dmrd { kind: Kind::Data(DT_VOICE_LC_HEADER), slot: 1, ..p.clone() };
         assert_eq!(h.encode()[15], 0x21);
         assert_eq!(Dmrd { kind: Kind::VoiceSync, ..p }.encode()[15], 0x90);
